@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ajo — Onchain Rotating Savings on Arc</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0805'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23F59E0B' stroke-width='2.5'/%3E%3Cpath d='M16 8 L16 16 L22 16' stroke='%23F59E0B' stroke-width='2.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<meta name="description" content="Ajo brings rotating savings onchain with USDC on Arc Network. Trustless, instant, global.">
+<meta property="og:title" content="Ajo — Onchain Rotating Savings">
+<meta property="og:description" content="Save together. Win together. Trustless rotating savings on Arc Network with USDC.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Ajo — Onchain Rotating Savings">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── TOKENS ────────────────────────────────── */
+:root{
+  --bg:#0a0805;--bg2:#110e08;--surface:#1a160c;--s2:#221c10;--s3:#2c2416;
+  --border:rgba(255,255,255,0.07);--b2:rgba(255,255,255,0.13);
+  --tx:#f2ead8;--tx2:#8a7455;--tx3:#4a3818;
+  --ac:#F59E0B;--acDk:#b87a08;--acBg:rgba(245,158,11,0.12);--acBd:rgba(245,158,11,0.28);
+  --gr:#4ADE80;--grBg:rgba(74,222,128,0.12);--grBd:rgba(74,222,128,0.28);
+  --re:#FCA5A5;--reBg:rgba(252,165,165,0.12);--reBd:rgba(252,165,165,0.28);
+  --bl:#60A5FA;--blBg:rgba(96,165,250,0.12);
+  --pu:#C084FC;--puBg:rgba(192,132,252,0.12);
+  --r-sm:8px;--r-md:12px;--r-lg:16px;--r-xl:22px;--r-full:100px;
+  --font:'Inter',system-ui,sans-serif;
+  --heading:'Space Grotesk',system-ui,sans-serif;
+  --mono:'JetBrains Mono',monospace;
+}
+[data-theme="light"]{
+  --bg:#f8f5ef;--bg2:#f0ede5;--surface:#fff;--s2:#f3f0e8;--s3:#e8e4da;
+  --border:rgba(0,0,0,0.08);--b2:rgba(0,0,0,0.15);
+  --tx:#1a1208;--tx2:#7a6545;--tx3:#b8a078;
+  --ac:#c46000;--acDk:#a84800;--acBg:rgba(196,96,0,0.09);--acBd:rgba(196,96,0,0.22);
+  --gr:#166534;--grBg:rgba(22,101,52,0.1);--grBd:rgba(22,101,52,0.22);
+  --re:#991B1B;--reBg:rgba(153,27,27,0.08);--reBd:rgba(153,27,27,0.18);
+  --bl:#1E40AF;--blBg:rgba(30,64,175,0.08);
+  --pu:#5B21B6;--puBg:rgba(91,33,182,0.08);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{background:var(--bg);color:var(--tx);font-family:var(--font);font-weight:400;line-height:1.5;min-height:100vh;min-height:100dvh;transition:background .35s,color .35s;overflow:hidden}
+a{text-decoration:none;color:inherit}
+button,input,select,textarea{font-family:var(--font);border:none;background:none;outline:none;color:var(--tx)}
+input::placeholder{color:var(--tx3)}
+
+/* ── APP SHELL ─────────────────────────────── */
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:480px;margin:0 auto;position:relative;overflow:hidden;border-left:1px solid var(--border);border-right:1px solid var(--border)}
+@media(max-width:480px){#app{border:none}}
+
+/* ── TOP BAR ───────────────────────────────── */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;transition:background .35s}
+.topbar-left{display:flex;align-items:center;gap:10px}
+.logo-mark{width:32px;height:32px;border-radius:var(--r-md);background:var(--ac);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;color:#0a0805;font-weight:700;font-family:var(--heading)}
+.logo-name{font-family:var(--heading);font-size:18px;font-weight:700;color:var(--tx);letter-spacing:-.03em}
+.logo-beta{font-family:var(--mono);font-size:8px;font-weight:700;background:var(--acBg);color:var(--ac);padding:2px 5px;border-radius:4px;letter-spacing:.07em;border:1px solid var(--acBd);margin-left:4px;vertical-align:3px}
+.topbar-right{display:flex;align-items:center;gap:6px}
+.icon-btn{width:34px;height:34px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--s2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;color:var(--tx2);font-size:15px}
+.icon-btn:hover{border-color:var(--b2);color:var(--tx)}
+.notif-dot{position:relative}
+.notif-dot::after{content:'';position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--re);border:1.5px solid var(--surface)}
+
+/* ── SCREEN CONTAINER ──────────────────────── */
+.screens{flex:1;overflow:hidden;position:relative}
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;display:none;-webkit-overflow-scrolling:touch;padding-bottom:80px}
+.screen.active{display:block;animation:screenIn .28s ease}
+@keyframes screenIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── TAB BAR ───────────────────────────────── */
+.tabbar{display:flex;background:var(--surface);border-top:1px solid var(--border);padding:8px 0 max(12px,env(safe-area-inset-bottom));flex-shrink:0;transition:background .35s}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;color:var(--tx3);font-size:10px;font-weight:600;padding:4px 0;transition:color .18s;letter-spacing:.03em}
+.tab.on{color:var(--ac)}
+.tab svg{width:22px;height:22px;stroke-width:2;fill:none;stroke:currentColor}
+
+/* ── BALANCE CARD ──────────────────────────── */
+.bal-card{background:var(--acBg);border:1px solid var(--acBd);border-radius:var(--r-lg);padding:18px;margin:16px 20px 0}
+.bal-label{font-family:var(--mono);font-size:10px;color:var(--tx2);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.bal-amount{font-family:var(--heading);font-size:32px;font-weight:700;color:var(--tx);letter-spacing:-.03em;margin-bottom:2px}
+.bal-sub{font-size:12px;color:var(--tx2)}
+
+/* ── PAYOUT BANNER ─────────────────────────── */
+.payout-banner{margin:12px 20px 0;background:var(--ac);border-radius:var(--r-lg);padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;transition:opacity .2s}
+.payout-banner:active{opacity:.9}
+.pb-eye{font-size:10px;font-weight:700;color:rgba(0,0,0,0.5);letter-spacing:.04em}
+.pb-title{font-size:16px;font-weight:700;color:#0a0805;letter-spacing:-.02em;margin-top:2px}
+.pb-sub{font-size:11px;color:rgba(0,0,0,0.5);margin-top:2px}
+.pb-amount{font-family:var(--heading);font-size:26px;font-weight:700;color:#0a0805;letter-spacing:-.04em}
+.pb-btn{background:rgba(0,0,0,0.1);border-radius:var(--r-full);padding:6px 14px;font-size:11px;font-weight:700;color:#0a0805;cursor:pointer;margin-top:6px}
+
+/* ── QUICK ACTIONS ─────────────────────────── */
+.quick-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 20px}
+.qa{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;transition:all .2s}
+.qa:active{transform:scale(.97)}
+.qa-icon{width:28px;height:28px;border-radius:var(--r-sm);background:var(--acBg);display:flex;align-items:center;justify-content:center;color:var(--ac);font-size:14px}
+.qa-label{font-size:10px;font-weight:600;color:var(--tx2);text-align:center}
+
+/* ── STAT GRID ─────────────────────────────── */
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 20px;margin-bottom:16px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:14px;text-align:center}
+.stat.accent{border-color:var(--acBd);background:var(--acBg)}
+.stat-v{font-family:var(--heading);font-size:20px;font-weight:700;color:var(--tx);letter-spacing:-.03em}
+.stat-l{font-family:var(--mono);font-size:9px;color:var(--tx2);letter-spacing:.06em;text-transform:uppercase;margin-top:3px}
+
+/* ── SECTION ───────────────────────────────── */
+.sec-head{display:flex;align-items:center;justify-content:space-between;padding:0 20px;margin-bottom:10px}
+.sec-title{font-family:var(--heading);font-size:16px;font-weight:700;color:var(--tx);letter-spacing:-.02em}
+.sec-link{font-size:12px;color:var(--ac);font-weight:500;cursor:pointer}
+.sec-label{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--tx3);letter-spacing:.06em;text-transform:uppercase;padding:12px 20px 8px;background:var(--bg2)}
+
+/* ── CIRCLE CARD ───────────────────────────── */
+.ccard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);margin:0 20px 10px;overflow:hidden;cursor:pointer;transition:all .2s}
+.ccard:active{transform:scale(.99);border-color:var(--acBd)}
+.cc-top{display:flex;justify-content:space-between;align-items:flex-start;padding:14px 16px 10px}
+.cc-left{display:flex;align-items:center;gap:10px}
+.cc-emoji{font-size:26px;line-height:1}
+.cc-name{font-size:14px;font-weight:700;color:var(--tx);letter-spacing:-.02em}
+.cc-meta{font-size:11px;color:var(--tx3);margin-top:2px}
+.cc-amount{text-align:right}
+.cc-val{font-family:var(--heading);font-size:17px;font-weight:700;color:var(--tx)}
+.cc-freq{font-size:10px;color:var(--tx3)}
+.cc-bar-wrap{padding:0 16px 8px;display:flex;align-items:center;gap:8px}
+.cc-bar-bg{flex:1;height:4px;background:var(--s3);border-radius:4px;overflow:hidden}
+.cc-bar-fill{height:100%;background:var(--ac);border-radius:4px;transition:width .5s ease}
+.cc-bar-label{font-family:var(--mono);font-size:9px;color:var(--tx3)}
+.cc-footer{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;background:var(--s2)}
+.avatars{display:flex}
+.av{width:22px;height:22px;border-radius:50%;border:2px solid var(--surface);display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;margin-left:-4px;flex-shrink:0}
+.av:first-child{margin-left:0}
+.badge{font-size:9px;font-weight:700;padding:3px 8px;border-radius:var(--r-full);display:inline-flex;align-items:center;gap:4px}
+.badge-ac{background:var(--acBg);color:var(--ac);border:1px solid var(--acBd)}
+.badge-gr{background:var(--grBg);color:var(--gr);border:1px solid var(--grBd)}
+
+/* ── ACTIVITY ITEM ─────────────────────────── */
+.act-item{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--border)}
+.act-icon{width:38px;height:38px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.act-info{flex:1}
+.act-title{font-size:13px;font-weight:600;color:var(--tx)}
+.act-sub{font-size:11px;color:var(--tx3);margin-top:1px}
+.act-hash{font-family:var(--mono);font-size:10px;color:var(--bl);margin-top:2px;cursor:pointer}
+.act-amount{font-family:var(--heading);font-size:15px;font-weight:700}
+.act-in{color:var(--gr)}
+.act-out{color:var(--re)}
+
+/* ── DETAIL SECTION ────────────────────────── */
+.detail-header{padding:16px 20px;display:flex;align-items:center;gap:12px}
+.back-btn{width:34px;height:34px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--tx2);font-size:16px;flex-shrink:0}
+.detail-title{font-family:var(--heading);font-size:18px;font-weight:700;color:var(--tx);letter-spacing:-.02em}
+.detail-sub{font-size:11px;color:var(--tx3);margin-top:2px}
+.action-btn{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--ac);border-radius:var(--r-full);padding:14px;margin:8px 20px 4px;cursor:pointer;transition:all .2s}
+.action-btn:active{opacity:.88;transform:scale(.99)}
+.action-btn-text{font-size:14px;font-weight:700;color:#0a0805;letter-spacing:.02em}
+.detail-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 20px}
+.ds{background:var(--s2);border:1px solid var(--border);border-radius:var(--r-md);padding:12px;text-align:center}
+.ds-v{font-family:var(--heading);font-size:16px;font-weight:700;color:var(--tx)}
+.ds-l{font-family:var(--mono);font-size:8px;color:var(--tx3);letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+
+/* ── ROTATION LIST ─────────────────────────── */
+.rot-list{padding:0 20px;display:flex;flex-direction:column;gap:6px}
+.rot-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md)}
+.rot-active{border-color:var(--acBd);background:var(--acBg)}
+.rot-done{opacity:.55}
+.rot-pos{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.rp-done{background:var(--grBg);color:var(--gr)}
+.rp-active{background:var(--ac);color:#0a0805}
+.rp-next{background:var(--s3);color:var(--tx3)}
+.rot-name{font-size:13px;font-weight:600;color:var(--tx)}
+.rot-date{font-size:10px;color:var(--tx3);margin-top:1px}
+.rot-amt{font-family:var(--heading);font-size:13px;font-weight:700}
+
+/* ── MEMBER ROW ────────────────────────────── */
+.mem-list{padding:0 20px}
+.mem-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.mem-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.mem-name{font-size:13px;font-weight:600;color:var(--tx)}
+.mem-addr{font-family:var(--mono);font-size:10px;color:var(--tx3);margin-top:1px}
+.mem-status{font-size:10px;font-weight:700;padding:3px 8px;border-radius:var(--r-full);border:1px solid}
+
+/* ── PROFILE ───────────────────────────────── */
+.prof-avatar{width:64px;height:64px;border-radius:50%;background:var(--acBg);border:2px solid var(--acBd);display:flex;align-items:center;justify-content:center;font-family:var(--heading);font-size:26px;font-weight:700;color:var(--ac)}
+.prof-row{display:flex;align-items:center;gap:12px;padding:13px 20px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s}
+.prof-row:active{background:var(--s2)}
+.prof-icon{width:30px;height:30px;border-radius:var(--r-sm);background:var(--acBg);display:flex;align-items:center;justify-content:center;color:var(--ac);font-size:14px;flex-shrink:0}
+.prof-icon.danger{background:var(--reBg);color:var(--re)}
+.prof-label{flex:1;font-size:14px;font-weight:500;color:var(--tx)}
+.prof-val{font-size:13px;color:var(--tx3)}
+
+/* ── LANDING ───────────────────────────────── */
+.landing{display:flex;flex-direction:column;justify-content:space-between;padding:40px 24px max(30px,env(safe-area-inset-bottom));height:100%;position:absolute;inset:0;overflow-y:auto}
+.land-logo{display:flex;align-items:center;gap:10px}
+.land-title{font-family:var(--heading);font-size:38px;font-weight:700;color:var(--tx);letter-spacing:-.04em;line-height:1.05}
+.land-sub{font-size:15px;color:var(--tx2);line-height:1.7;margin-top:12px}
+.land-feature{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:14px}
+.lf-icon{width:30px;height:30px;border-radius:var(--r-sm);background:var(--acBg);display:flex;align-items:center;justify-content:center;color:var(--ac);font-size:14px;flex-shrink:0}
+.lf-label{font-size:13px;font-weight:600;color:var(--tx)}
+.lf-desc{font-size:11px;color:var(--tx2);margin-top:1px}
+.btn-primary{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--ac);border-radius:var(--r-full);padding:15px;cursor:pointer;transition:all .2s;width:100%}
+.btn-primary:active{opacity:.88;transform:scale(.99)}
+.btn-primary-text{font-size:14px;font-weight:700;color:#0a0805;letter-spacing:.03em}
+.btn-outline{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--b2);border-radius:var(--r-full);padding:14px;cursor:pointer;transition:all .2s;width:100%}
+.btn-outline:active{background:var(--s2)}
+.btn-outline-text{font-size:14px;font-weight:500;color:var(--tx2)}
+.legal-text{font-size:11px;color:var(--tx3);text-align:center}
+.legal-text span{color:var(--ac)}
+
+/* ── MODAL ─────────────────────────────────── */
+.modal-bg{position:absolute;inset:0;background:rgba(0,0,0,0.65);z-index:100;display:none;justify-content:flex-end;flex-direction:column}
+.modal-bg.open{display:flex;animation:fadeIn .15s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal-sheet{background:var(--surface);border-top-left-radius:24px;border-top-right-radius:24px;padding:24px 20px max(20px,env(safe-area-inset-bottom));animation:slideUp .25s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:36px;height:4px;border-radius:2px;background:var(--b2);margin:0 auto 16px}
+.modal-title{font-family:var(--heading);font-size:20px;font-weight:700;color:var(--tx);letter-spacing:-.03em;margin-bottom:12px}
+.tx-amount-box{background:var(--s2);border:1px solid var(--border);border-radius:var(--r-md);padding:20px;text-align:center;margin-bottom:12px}
+.tx-amount{font-family:var(--heading);font-size:34px;font-weight:700;color:var(--tx);letter-spacing:-.04em}
+.tx-token{font-size:16px;color:var(--tx2);font-weight:400;margin-left:4px}
+.tx-step{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--s2);margin-bottom:6px}
+.tx-step.ts-active{border-color:var(--acBd);background:var(--acBg)}
+.tx-step.ts-done{border-color:var(--grBd);background:var(--grBg)}
+.tx-step-icon{width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.tx-step-label{font-size:13px;font-weight:500;color:var(--tx2);flex:1}
+.spinner{display:inline-block;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tx-hint{font-family:var(--mono);font-size:10px;color:var(--tx3);text-align:center;margin-top:10px;letter-spacing:.02em}
+
+/* ── ARC BANNER ────────────────────────────── */
+.arc-banner{display:flex;align-items:center;gap:8px;margin:8px 20px 12px;background:var(--acBg);border:1px solid var(--acBd);border-radius:var(--r-md);padding:10px 14px}
+.arc-banner-text{font-size:11px;color:var(--tx2);flex:1;line-height:1.5}
+
+/* ── THEME TOGGLE ──────────────────────────── */
+.theme-row{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;margin-bottom:8px}
+.theme-label{font-size:12px;color:var(--tx2)}
+.theme-toggle{display:flex;background:var(--s2);border:1px solid var(--border);border-radius:var(--r-full);padding:2px;gap:2px}
+.tt-btn{width:28px;height:28px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .2s;background:transparent;color:var(--tx3)}
+.tt-btn.active{background:var(--surface);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,0.15)}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- ── TOP BAR ─────────────────────────────── -->
+  <div class="topbar" id="topbar" style="display:none">
+    <div class="topbar-left">
+      <div class="logo-mark">A</div>
+      <span class="logo-name">Ajo<span class="logo-beta">BETA</span></span>
+    </div>
+    <div class="topbar-right">
+      <div class="icon-btn notif-dot" title="Notifications" style="font-family:var(--mono);font-size:11px;font-weight:700">N</div>
+      <div class="icon-btn" title="Toggle theme" onclick="toggleTheme()" id="theme-top-btn">&#x263D;</div>
+    </div>
+  </div>
+
+  <!-- ── SCREENS ─────────────────────────────── -->
+  <div class="screens" id="screens">
+
+    <!-- LANDING -->
+    <div class="screen active" id="s-landing">
+      <div class="landing">
+        <div>
+          <div class="land-logo">
+            <div class="logo-mark" style="width:40px;height:40px;font-size:18px">A</div>
+            <span class="logo-name" style="font-size:22px">Ajo<span class="logo-beta">BETA</span></span>
+          </div>
+        </div>
+        <div>
+          <div class="land-title">Save together.<br>Win together.</div>
+          <p class="land-sub">Ajo brings the trusted rotating savings tradition onchain with USDC. Trustless, instant, and open to anyone in the world.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="land-feature">
+            <div class="lf-icon" style="font-family:var(--heading);font-weight:700">IS</div>
+            <div><div class="lf-label">Instant settlement</div><div class="lf-desc">Sub-second finality on Arc</div></div>
+          </div>
+          <div class="land-feature">
+            <div class="lf-icon" style="font-family:var(--heading);font-weight:700">TE</div>
+            <div><div class="lf-label">Trustless escrow</div><div class="lf-desc">Smart contracts hold the pot</div></div>
+          </div>
+          <div class="land-feature">
+            <div class="lf-icon" style="font-family:var(--heading);font-weight:700">GC</div>
+            <div><div class="lf-label">Global circles</div><div class="lf-desc">Lagos, London, Toronto in one circle</div></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="btn-primary" id="btn-connect">
+            <span class="btn-primary-text">Connect Wallet</span>
+          </div>
+          <div class="btn-outline" id="btn-demo">
+            <span class="btn-outline-text">Explore in demo</span>
+          </div>
+          <div class="legal-text">Powered by <span>Arc Network</span> &middot; USDC gas &middot; Testnet</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="screen" id="s-dashboard"></div>
+
+    <!-- CIRCLES -->
+    <div class="screen" id="s-circles"></div>
+
+    <!-- ACTIVITY -->
+    <div class="screen" id="s-activity"></div>
+
+    <!-- PROFILE -->
+    <div class="screen" id="s-profile"></div>
+
+    <!-- DETAIL -->
+    <div class="screen" id="s-detail"></div>
+
+  </div>
+
+  <!-- ── TAB BAR ─────────────────────────────── -->
+  <div class="tabbar" id="tabbar" style="display:none">
+    <div class="tab on" id="t-dashboard" onclick="go('dashboard')">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Home
+    </div>
+    <div class="tab" id="t-circles" onclick="go('circles')">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Circles
+    </div>
+    <div class="tab" id="t-activity" onclick="go('activity')">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Activity
+    </div>
+    <div class="tab" id="t-profile" onclick="go('profile')">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Profile
+    </div>
+  </div>
+
+  <!-- TRANSACTION MODAL -->
+  <div class="modal-bg" id="tx-modal" onclick="if(event.target===this)closeTxModal()">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-title" id="tx-title">Contribute</div>
+      <div class="tx-amount-box">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--tx3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px" id="tx-label">You contribute</div>
+        <div class="tx-amount" id="tx-amt">$100<span class="tx-token">USDC</span></div>
+      </div>
+      <div id="tx-steps"></div>
+      <div id="tx-action" style="margin-top:8px"></div>
+      <div class="tx-hint">Arc Testnet &middot; &lt;1 second finality &middot; $0.01 gas (USDC)</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── STATE ──────────────────────────────────── */
+const S = {
+  screen: 'landing',
+  connected: false,
+  address: '0x71C7656EC7ab88b098defB751B7401B5f6d8976F',
+  shortAddr: '0x71C7...76F',
+  balance: '1,240.00',
+  theme: localStorage.getItem('ajo-theme') || 'dark',
+  detailId: null,
+};
+
+const COLORS = ['#F59E0B','#4ADE80','#60A5FA','#C084FC','#FCA5A5','#F97316','#38BDF8','#A78BFA'];
+const MEMBERS = [
+  {id:1,name:'Tunde A.',init:'TA',addr:'0x1a2b...3c4d',paid:true,color:0},
+  {id:2,name:'You',init:'ME',addr:'',paid:true,isYou:true,color:3},
+  {id:3,name:'Bola K.',init:'BK',addr:'0x5e6f...7g8h',paid:true,color:1},
+  {id:4,name:'Chidi O.',init:'CO',addr:'0x9i0j...1k2l',paid:true,color:2},
+  {id:5,name:'Remi E.',init:'RE',addr:'0x3m4n...5o6p',paid:false,color:4},
+  {id:6,name:'Amara O.',init:'AO',addr:'0x7q8r...9s0t',paid:false,color:5},
+  {id:7,name:'Kemi F.',init:'KF',addr:'0x1u2v...3w4x',paid:true,color:1},
+  {id:8,name:'Seun M.',init:'SM',addr:'0x5y6z...7a8b',paid:false,color:0},
+];
+const CIRCLES = [
+  {id:'c1',name:'Family Monthly',emoji:'FM',members:MEMBERS,contrib:100,freq:'monthly',round:2,total:8,myPos:2,myTurn:true,active:true},
+  {id:'c2',name:'Office Friends',emoji:'OF',members:MEMBERS.slice(0,6),contrib:50,freq:'biweekly',round:3,total:6,myPos:5,myTurn:false,active:true},
+  {id:'c3',name:'Church Savings',emoji:'CS',members:MEMBERS,contrib:200,freq:'monthly',round:5,total:12,myPos:9,myTurn:false,active:true},
+  {id:'c4',name:'New Year 2024',emoji:'NY',members:MEMBERS.slice(0,5),contrib:100,freq:'monthly',round:5,total:5,myPos:3,myTurn:false,active:false},
+];
+const ACTIVITY = [
+  {date:'Today',items:[{type:'in',title:'Received payout',circle:'Office Friends',amount:'+$300',hash:'0xf3a7...9c12'}]},
+  {date:'Yesterday',items:[{type:'out',title:'Contributed',circle:'Family Monthly',amount:'-$100',hash:'0x8d2e...4b67'},{type:'out',title:'Contributed',circle:'Church Savings',amount:'-$200',hash:'0x1a9f...7e34'}]},
+  {date:'Jan 27',items:[{type:'out',title:'Contributed',circle:'Office Friends',amount:'-$50',hash:'0x5c3b...2d89'},{type:'join',title:'Joined circle',circle:'Church Savings',amount:'--',hash:'0x7f2a...1c45'}]},
+];
+
+/* ── THEME ──────────────────────────────────── */
+function applyTheme(){document.documentElement.setAttribute('data-theme',S.theme);localStorage.setItem('ajo-theme',S.theme)}
+function toggleTheme(){S.theme=S.theme==='dark'?'light':'dark';applyTheme();const btn=document.getElementById('theme-top-btn');if(btn)btn.innerHTML=S.theme==='dark'?'&#x263D;':'&#x2600;'}
+applyTheme();
+
+/* ── NAV ────────────────────────────────────── */
+function go(screen, opts){
+  S.screen=screen;
+  if(opts)Object.assign(S,opts);
+  document.querySelectorAll('.screen').forEach(el=>el.classList.remove('active'));
+  const el=document.getElementById('s-'+screen);
+  if(el){el.classList.add('active');el.scrollTop=0}
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  const tab=document.getElementById('t-'+screen);
+  if(tab)tab.classList.add('on');
+  render();
+}
+
+/* ── CONNECT ────────────────────────────────── */
+async function connectWallet(){
+  if(window.ethereum){
+    try{
+      const accs=await window.ethereum.request({method:'eth_requestAccounts'});
+      if(accs.length){S.address=accs[0];S.shortAddr=accs[0].slice(0,6)+'...'+accs[0].slice(-4)}
+    }catch(e){}
+  }
+  enterApp();
+}
+function enterDemo(){enterApp()}
+function enterApp(){
+  S.connected=true;
+  document.getElementById('topbar').style.display='flex';
+  document.getElementById('tabbar').style.display='flex';
+  go('dashboard');
+}
+
+/* ── RENDER ──────────────────────────────────── */
+function render(){
+  const s=S.screen;
+  if(s==='dashboard')renderDashboard();
+  else if(s==='circles')renderCircles();
+  else if(s==='activity')renderActivity();
+  else if(s==='profile')renderProfile();
+  else if(s==='detail')renderDetail();
+}
+
+function av(m,i){return `<div class="av" style="background:${COLORS[m.color]}22;color:${COLORS[m.color]};z-index:${10-i}">${m.init}</div>`}
+function freqLabel(f){return f==='biweekly'?'/2wk':f==='weekly'?'/wk':'/mo'}
+
+function circleCardHTML(c){
+  const pct=Math.round(c.round/c.total*100);
+  const paid=c.members.filter(m=>m.paid).length;
+  const pot=c.contrib*c.members.length;
+  return `<div class="ccard" onclick="go('detail',{detailId:'${c.id}'})">
+    <div class="cc-top">
+      <div class="cc-left">
+        <div style="width:38px;height:38px;border-radius:10px;background:var(--acBg);display:flex;align-items:center;justify-content:center;font-family:var(--heading);font-size:13px;font-weight:700;color:var(--ac);flex-shrink:0">${c.emoji}</div>
+        <div><div class="cc-name">${c.name}</div><div class="cc-meta">Round ${c.round}/${c.total} &middot; ${c.freq}</div></div>
+      </div>
+      <div class="cc-amount"><div class="cc-val">$${c.contrib}</div><div class="cc-freq">${freqLabel(c.freq)}</div></div>
+    </div>
+    <div class="cc-bar-wrap"><div class="cc-bar-bg"><div class="cc-bar-fill" style="width:${pct}%"></div></div><span class="cc-bar-label">${paid}/${c.members.length}</span></div>
+    <div class="cc-footer">
+      <div class="avatars">${c.members.slice(0,4).map(av).join('')}${c.members.length>4?`<div class="av" style="background:var(--s3);color:var(--tx3)">+${c.members.length-4}</div>`:''}</div>
+      ${c.myTurn?'<span class="badge badge-ac">Your turn</span>':`<span style="font-size:11px;color:var(--tx3)">Pos. ${c.myPos}/${c.members.length}</span>`}
+    </div>
+  </div>`;
+}
+
+/* ── DASHBOARD ──────────────────────────────── */
+function renderDashboard(){
+  const active=CIRCLES.filter(c=>c.active);
+  const mt=active.find(c=>c.myTurn);
+  const pot=mt?mt.contrib*mt.members.length:0;
+  document.getElementById('s-dashboard').innerHTML=`
+    <div class="bal-card">
+      <div class="bal-label">Total savings across groups</div>
+      <div class="bal-amount">$${S.balance}</div>
+      <div class="bal-sub">${active.length} active circles</div>
+    </div>
+    ${mt?`<div class="payout-banner" onclick="go('detail',{detailId:'${mt.id}'})">
+      <div><div class="pb-eye">Payout in 3 days</div><div class="pb-title">Your turn to collect</div><div class="pb-sub">${mt.name} &middot; ${mt.members.filter(m=>m.paid).length}/${mt.members.length} paid</div></div>
+      <div style="text-align:right"><div class="pb-amount">$${pot}</div><div class="pb-btn">Collect</div></div>
+    </div>`:''}
+    <div class="stat-row" style="margin-top:12px">
+      <div class="stat accent"><div class="stat-v">$1,240</div><div class="stat-l">Saved</div></div>
+      <div class="stat"><div class="stat-v">${active.length}</div><div class="stat-l">Circles</div></div>
+      <div class="stat"><div class="stat-v">3d</div><div class="stat-l">Payout</div></div>
+    </div>
+    <div class="quick-row">
+      <div class="qa"><div class="qa-icon" style="font-family:var(--mono);font-size:13px;font-weight:700">+</div><div class="qa-label">New circle</div></div>
+      <div class="qa"><div class="qa-icon" style="font-family:var(--mono);font-size:11px;font-weight:700">JN</div><div class="qa-label">Join</div></div>
+      <div class="qa" onclick="window.open('https://faucet.circle.com','_blank')"><div class="qa-icon" style="font-family:var(--mono);font-size:11px;font-weight:700">FC</div><div class="qa-label">Faucet</div></div>
+      <div class="qa" onclick="window.open('https://testnet.arcscan.app','_blank')"><div class="qa-icon" style="font-family:var(--mono);font-size:11px;font-weight:700">EX</div><div class="qa-label">Explorer</div></div>
+    </div>
+    <div class="sec-head"><span class="sec-title">My circles</span><span class="sec-link" onclick="go('circles')">See all</span></div>
+    ${active.map(circleCardHTML).join('')}
+    <div class="arc-banner">
+      <span style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--ac);flex-shrink:0">ARC</span>
+      <span class="arc-banner-text"><strong style="color:var(--ac)">Testnet mode.</strong> Get free USDC at faucet.circle.com</span>
+    </div>
+  `;
+}
+
+/* ── CIRCLES ────────────────────────────────── */
+function renderCircles(){
+  const active=CIRCLES.filter(c=>c.active);
+  const done=CIRCLES.filter(c=>!c.active);
+  document.getElementById('s-circles').innerHTML=`
+    <div style="padding:16px 20px 8px;display:flex;justify-content:space-between;align-items:center">
+      <div><div style="font-family:var(--heading);font-size:20px;font-weight:700;color:var(--tx)">My Circles</div><div style="font-size:12px;color:var(--tx3);margin-top:2px">${active.length} active &middot; ${done.length} completed</div></div>
+      <div class="icon-btn" style="background:var(--ac);border-color:var(--ac);color:#0a0805;font-size:18px;font-weight:700">+</div>
+    </div>
+    <div class="sec-label">Active</div>
+    ${active.map(circleCardHTML).join('')}
+    ${done.length?`<div class="sec-label">Completed</div>${done.map(c=>`<div class="ccard" style="opacity:.5"><div class="cc-top"><div class="cc-left"><div style="width:38px;height:38px;border-radius:10px;background:var(--grBg);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--gr);font-family:var(--heading)">${c.emoji}</div><div><div class="cc-name">${c.name}</div><div class="cc-meta">${c.members.length} members &middot; Complete</div></div></div><span class="badge badge-gr">Done</span></div></div>`).join('')`:''}
+  `;
+}
+
+/* ── ACTIVITY ───────────────────────────────── */
+function renderActivity(){
+  const icons={in:{sym:'&darr;',bg:'var(--grBg)',c:'var(--gr)'},out:{sym:'&uarr;',bg:'var(--reBg)',c:'var(--re)'},join:{sym:'J',bg:'var(--blBg)',c:'var(--bl)'}};
+  document.getElementById('s-activity').innerHTML=`
+    <div style="padding:16px 20px 8px"><div style="font-family:var(--heading);font-size:20px;font-weight:700;color:var(--tx)">Activity</div><div style="font-size:12px;color:var(--tx3);margin-top:2px">All transactions &middot; Arc Testnet</div></div>
+    ${ACTIVITY.map(g=>`<div class="sec-label">${g.date}</div>${g.items.map(it=>{
+      const ic=icons[it.type]||icons.join;
+      return `<div class="act-item">
+        <div class="act-icon" style="background:${ic.bg};color:${ic.c};font-weight:700">${ic.sym}</div>
+        <div class="act-info"><div class="act-title">${it.title} &middot; ${it.circle}</div><div class="act-sub">USDC &middot; Arc</div><div class="act-hash">${it.hash}</div></div>
+        <div class="act-amount ${it.type==='in'?'act-in':'act-out'}">${it.amount}</div>
+      </div>`;
+    }).join('')}`).join('')}
+  `;
+}
+
+/* ── PROFILE ────────────────────────────────── */
+function renderProfile(){
+  document.getElementById('s-profile').innerHTML=`
+    <div style="padding:16px 20px 0"><div style="font-family:var(--heading);font-size:20px;font-weight:700;color:var(--tx)">Profile</div></div>
+    <div style="display:flex;flex-direction:column;align-items:center;padding:24px 0">
+      <div class="prof-avatar" style="font-family:var(--heading)">AD</div>
+      <div style="font-family:var(--heading);font-size:18px;font-weight:700;color:var(--tx);margin-top:10px">Adebayo</div>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:6px;background:var(--surface);border-radius:var(--r-full);border:1px solid var(--border);padding:4px 12px;cursor:pointer" onclick="navigator.clipboard&&navigator.clipboard.writeText('${S.address}')">
+        <span style="font-size:12px;color:var(--tx2)">${S.shortAddr}</span>
+        <span style="font-size:10px;color:var(--tx3)">copy</span>
+      </div>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="stat-v">$${S.balance}</div><div class="stat-l">USDC</div></div>
+      <div class="stat"><div class="stat-v">${CIRCLES.filter(c=>c.active).length}</div><div class="stat-l">Active</div></div>
+      <div class="stat"><div class="stat-v">$1,240</div><div class="stat-l">Saved</div></div>
+    </div>
+    <div class="theme-row">
+      <span class="theme-label">Theme</span>
+      <div class="theme-toggle">
+        <button class="tt-btn ${S.theme==='light'?'active':''}" onclick="S.theme='light';applyTheme();render();document.getElementById('theme-top-btn').innerHTML='&#x2600;'">&#x2600;</button>
+        <button class="tt-btn ${S.theme==='dark'?'active':''}" onclick="S.theme='dark';applyTheme();render();document.getElementById('theme-top-btn').innerHTML='&#x263D;'">&#x263D;</button>
+      </div>
+    </div>
+    <div style="font-family:var(--mono);font-size:10px;color:var(--tx3);letter-spacing:.06em;text-transform:uppercase;padding:14px 20px 6px">Wallet</div>
+    <div style="background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+      <div class="prof-row"><div class="prof-icon" style="font-family:var(--mono);font-size:10px;font-weight:700">BAL</div><span class="prof-label">USDC Balance</span><span class="prof-val">$${S.balance}</span></div>
+      <div class="prof-row" onclick="navigator.clipboard&&navigator.clipboard.writeText('${S.address}')"><div class="prof-icon" style="font-family:var(--mono);font-size:10px;font-weight:700">ADR</div><span class="prof-label">Copy address</span><span class="prof-val">${S.shortAddr}</span></div>
+      <div class="prof-row" onclick="window.open('https://testnet.arcscan.app','_blank')"><div class="prof-icon" style="font-family:var(--mono);font-size:10px;font-weight:700">EXP</div><span class="prof-label">View on Explorer</span><span style="color:var(--tx3);font-size:14px">&rsaquo;</span></div>
+    </div>
+    <div style="font-family:var(--mono);font-size:10px;color:var(--tx3);letter-spacing:.06em;text-transform:uppercase;padding:14px 20px 6px">Network</div>
+    <div style="background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+      <div class="prof-row"><div class="prof-icon" style="font-family:var(--mono);font-size:10px;font-weight:700">NET</div><span class="prof-label">Network</span><span class="prof-val">Arc Testnet</span></div>
+      <div class="prof-row"><div class="prof-icon" style="font-family:var(--mono);font-size:10px;font-weight:700">GAS</div><span class="prof-label">Gas token</span><span class="prof-val">USDC</span></div>
+      <div class="prof-row"><div class="prof-icon" style="font-family:var(--mono);font-size:10px;font-weight:700">FIN</div><span class="prof-label">Finality</span><span class="prof-val">&lt; 1 second</span></div>
+    </div>
+    <div style="font-family:var(--mono);font-size:10px;color:var(--tx3);letter-spacing:.06em;text-transform:uppercase;padding:14px 20px 6px">App</div>
+    <div style="background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+      <div class="prof-row"><div class="prof-icon" style="font-family:var(--mono);font-size:10px;font-weight:700">VER</div><span class="prof-label">Version</span><span class="prof-val">1.0.0-testnet</span></div>
+      <div class="prof-row" onclick="window.open('https://docs.arc.network','_blank')"><div class="prof-icon" style="font-family:var(--mono);font-size:10px;font-weight:700">DOC</div><span class="prof-label">Docs</span><span style="color:var(--tx3);font-size:14px">&rsaquo;</span></div>
+    </div>
+    <div style="margin-top:14px;background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+      <div class="prof-row" onclick="if(confirm('Disconnect wallet?')){S.connected=false;document.getElementById('topbar').style.display='none';document.getElementById('tabbar').style.display='none';go('landing')}"><div class="prof-icon danger" style="font-family:var(--mono);font-size:10px;font-weight:700">OFF</div><span class="prof-label" style="color:var(--re)">Disconnect wallet</span></div>
+    </div>
+    <div style="height:20px"></div>
+  `;
+}
+
+/* ── CIRCLE DETAIL ──────────────────────────── */
+function renderDetail(){
+  const c=CIRCLES.find(x=>x.id===S.detailId);
+  if(!c){go('dashboard');return}
+  const pot=c.contrib*c.members.length;
+  const paid=c.members.filter(m=>m.paid).length;
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const now=new Date();
+
+  document.getElementById('s-detail').innerHTML=`
+    <div class="detail-header">
+      <div class="back-btn" onclick="go('circles')">&larr;</div>
+      <div style="flex:1"><div class="detail-title">${c.emoji} &nbsp;${c.name}</div><div class="detail-sub">${c.members.length} members &middot; $${pot} pot &middot; Round ${c.round}/${c.total}</div></div>
+      <div class="icon-btn" style="font-family:var(--mono);font-size:10px;font-weight:700" onclick="navigator.clipboard&&navigator.clipboard.writeText('AJO-'+Math.random().toString(36).slice(2,8).toUpperCase());alert('Invite code copied')">INV</div>
+    </div>
+    <div class="action-btn" onclick="openTxModal('${c.myTurn?'claim':'contribute'}',${c.myTurn?pot:c.contrib})">
+      <span class="action-btn-text">${c.myTurn?'Collect $'+pot+' payout':'Contribute $'+c.contrib}</span>
+    </div>
+    <div class="detail-stats">
+      <div class="ds"><div class="ds-v">$${pot}</div><div class="ds-l">Pot</div></div>
+      <div class="ds"><div class="ds-v">$${c.contrib}</div><div class="ds-l">Each</div></div>
+      <div class="ds"><div class="ds-v">${c.round}/${c.total}</div><div class="ds-l">Round</div></div>
+      <div class="ds"><div class="ds-v">3d</div><div class="ds-l">Payout</div></div>
+    </div>
+    <div style="padding:8px 20px 6px"><span class="sec-title">Rotation order</span></div>
+    <div class="rot-list">
+      ${c.members.map((m,i)=>{
+        const d=new Date(now);d.setMonth(d.getMonth()+i-(c.myPos-1));
+        const dateStr=months[d.getMonth()]+' '+d.getDate();
+        const isDone=i<c.myPos-1,isActive=i===c.myPos-1;
+        return `<div class="rot-item ${isDone?'rot-done':isActive?'rot-active':''}">
+          <div class="rot-pos ${isDone?'rp-done':isActive?'rp-active':'rp-next'}">${isDone?'&#x2713;':isActive?'&rarr;':i+1}</div>
+          <div style="flex:1"><div class="rot-name">${m.isYou?'You':m.name}</div><div class="rot-date">${isDone?'Collected &middot; '+dateStr:isActive?'In 3 days':dateStr}</div></div>
+          <div class="rot-amt" style="color:${isDone?'var(--gr)':isActive?'var(--ac)':'var(--tx3)'}">$${pot}</div>
+          ${isActive?'<span class="badge badge-ac">Next</span>':''}
+        </div>`;
+      }).join('')}
+    </div>
+    <div style="padding:14px 20px 6px;display:flex;justify-content:space-between;align-items:center"><span class="sec-title">Members</span><span style="font-size:11px;color:var(--tx3)">${paid}/${c.members.length} paid</span></div>
+    <div class="mem-list">
+      ${c.members.map(m=>`<div class="mem-row">
+        <div class="mem-av" style="background:${COLORS[m.color]}22;color:${COLORS[m.color]}">${m.init}</div>
+        <div style="flex:1"><div class="mem-name">${m.isYou?'You':m.name}</div><div class="mem-addr">${m.isYou?S.shortAddr:m.addr}</div></div>
+        <span class="mem-status" style="background:${m.paid?'var(--grBg)':'var(--reBg)'};border-color:${m.paid?'var(--grBd)':'var(--reBd)'};color:${m.paid?'var(--gr)':'var(--re)'}">${m.isYou?'You':m.paid?'Paid':'Pending'}</span>
+      </div>`).join('')}
+    </div>
+    <div style="height:20px"></div>
+  `;
+}
+
+/* ── TX MODAL ───────────────────────────────── */
+let txTimer=null;
+function openTxModal(mode,amount){
+  document.getElementById('tx-title').textContent=mode==='claim'?'Collect payout':'Contribute';
+  document.getElementById('tx-label').textContent=mode==='claim'?'You receive':'You contribute';
+  document.getElementById('tx-amt').innerHTML='$'+amount+'<span class="tx-token">USDC</span>';
+  const steps=mode==='claim'
+    ?[{key:'sending',label:'Claim payout from contract'},{key:'confirmed',label:'Confirmed on Arc'}]
+    :[{key:'approving',label:'Approve USDC spending'},{key:'sending',label:'Send contribution'},{key:'confirmed',label:'Confirmed on Arc'}];
+  document.getElementById('tx-steps').innerHTML=steps.map(s=>`<div class="tx-step" id="txs-${s.key}"><div class="tx-step-icon">&bull;</div><div class="tx-step-label">${s.label}</div></div>`).join('');
+  document.getElementById('tx-action').innerHTML=`<div class="btn-primary" onclick="runTx(${JSON.stringify(steps.map(s=>s.key)).replace(/"/g,"'")})"><span class="btn-primary-text">Confirm in Wallet</span></div>`;
+  document.getElementById('tx-modal').classList.add('open');
+}
+function closeTxModal(){document.getElementById('tx-modal').classList.remove('open');if(txTimer)clearTimeout(txTimer)}
+
+function runTx(stepKeys){
+  document.getElementById('tx-action').innerHTML='';
+  let i=0;
+  function next(){
+    if(i>0){
+      const prev=document.getElementById('txs-'+stepKeys[i-1]);
+      if(prev){prev.className='tx-step ts-done';prev.querySelector('.tx-step-icon').innerHTML='&#x2713;'}
+    }
+    if(i<stepKeys.length){
+      const cur=document.getElementById('txs-'+stepKeys[i]);
+      if(cur){cur.className='tx-step ts-active';cur.querySelector('.tx-step-icon').innerHTML='<span class="spinner">&#x21BB;</span>'}
+      i++;
+      txTimer=setTimeout(next,1200+Math.random()*600);
+    }else{
+      document.getElementById('tx-action').innerHTML=`<div class="btn-primary" style="background:var(--grBg);border:1px solid var(--grBd)" onclick="closeTxModal()"><span class="btn-primary-text" style="color:var(--gr)">&#x2713; Done</span></div>`;
+    }
+  }
+  next();
+}
+
+/* ── INIT ───────────────────────────────────── */
+document.getElementById('theme-top-btn').innerHTML=S.theme==='dark'?'&#x263D;':'&#x2600;';
+
+/* ── BIND LANDING BUTTONS (after all functions are defined) ── */
+document.addEventListener('DOMContentLoaded', function() {
+  var btnConnect = document.getElementById('btn-connect');
+  var btnDemo = document.getElementById('btn-demo');
+  if (btnConnect) btnConnect.addEventListener('click', connectWallet);
+  if (btnDemo) btnDemo.addEventListener('click', enterDemo);
+});
+// Also bind immediately in case DOM is already ready
+(function(){
+  var btnConnect = document.getElementById('btn-connect');
+  var btnDemo = document.getElementById('btn-demo');
+  if (btnConnect) btnConnect.addEventListener('click', connectWallet);
+  if (btnDemo) btnDemo.addEventListener('click', enterDemo);
+})();
+</script>
+</body>
+</html>
